@@ -84,6 +84,8 @@ case "${subcommand}" in
         exit 0
         ;;
     *)
-        pc_die "unknown subcommand: ${subcommand}"
+        printf 'padded-cell: error: unknown subcommand: %s\n' "${subcommand}" >&2
+        usage
+        exit 1
         ;;
 esac

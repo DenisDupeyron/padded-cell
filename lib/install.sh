@@ -89,7 +89,8 @@ pc_cmd_install() {
     esac
 
     # Step 5: bootstrap config
-    local conf="${HOME}/.config/padded-cell.conf"
+    local conf
+    conf="$(pc_config_path)"
     local example="${REPO_DIR}/padded-cell.conf.example"
     if [ ! -f "${conf}" ]; then
         mkdir -p "${HOME}/.config"

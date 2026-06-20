@@ -33,7 +33,7 @@ The config file lives at `~/.config/padded-cell.conf`. On first install, padded-
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `USERNAME` | `dev` | Username inside the container. |
+| `USERNAME` | `id -un` (host login) | Username inside the container. |
 | `UID_OVERRIDE` | _(host UID)_ | Override the UID used inside the container. |
 | `GID_OVERRIDE` | _(host GID)_ | Override the GID used inside the container. |
 | `LOCALE` | `C.UTF-8` | Locale set inside the container. |

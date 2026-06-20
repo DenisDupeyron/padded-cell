@@ -14,7 +14,7 @@
 # Identity
 # ---------------------------------------------------------------------------
 
-# Username inside the container.
+# Username inside the container. Default: your host login name (id -un).
 #USERNAME=dev
 
 # Override the UID/GID used inside the container (defaults to host UID/GID).
