@@ -55,14 +55,14 @@ pc_home_mount() {
 }
 
 # pc_extra_mounts_args <flavor>
-# Iterates PC_MOUNTS (host:container pairs), validates each host path exists,
-# and prints each as a bind-mount spec. Emits nothing if PC_MOUNTS is empty.
+# Iterates EXTRA_MOUNTS (host:container pairs), validates each host path exists,
+# and prints each as a bind-mount spec. Emits nothing if EXTRA_MOUNTS is empty.
 pc_extra_mounts_args() {
     local flavor="${1:?pc_extra_mounts_args requires a flavor argument}"
-    # shellcheck disable=SC2154
-    if [ "${#PC_MOUNTS[@]}" -gt 0 ]; then
+    # shellcheck disable=SC2154,SC2153
+    if [ "${#EXTRA_MOUNTS[@]}" -gt 0 ]; then
         local entry host_part container_part
-        for entry in "${PC_MOUNTS[@]}"; do
+        for entry in "${EXTRA_MOUNTS[@]}"; do
             host_part="${entry%%:*}"
             container_part="${entry#*:}"
             if [ ! -e "${host_part}" ]; then

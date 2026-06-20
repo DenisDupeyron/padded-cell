@@ -46,7 +46,7 @@ The config file lives at `~/.config/padded-cell.conf`. On first install, padded-
 | `COLIMA_PROFILE` | `default` | Colima profile name. Used only when `RUNTIME=colima`. |
 | `PODMAN_MACHINE` | `podman-machine-default` | Podman machine name. Used only when `RUNTIME=podman-machine`. |
 | `PACKAGES` | _(see example)_ | Bash array. The user toolchain installed on top of the base image. Base packages (`bash`, `ca-certificates`, `tzdata`, `ncurses-term`, `sudo`) are baked into the Dockerfile and not listed here. |
-| `PC_MOUNTS` | _(none)_ | Bash array of `host:container` path pairs for extra bind mounts at run time. |
+| `EXTRA_MOUNTS` | _(none)_ | Bash array of `host:container` path pairs for extra bind mounts at run time. |
 | `EXTRA_BUILD_ARGS` | _(none)_ | Raw flags appended to `docker build` (or equivalent). |
 | `EXTRA_RUN_ARGS` | _(none)_ | Raw flags appended to `docker run` (or equivalent). |
 

@@ -34,7 +34,7 @@ pc_load_config() {
     # shellcheck disable=SC2034
     PACKAGES=(neovim tmuxp git curl wget ripgrep fd-find build-essential nodejs npm python3 unzip)
     # shellcheck disable=SC2034
-    PC_MOUNTS=()
+    EXTRA_MOUNTS=()
     # shellcheck disable=SC2034
     EXTRA_BUILD_ARGS=""
     # shellcheck disable=SC2034

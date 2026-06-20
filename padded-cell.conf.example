@@ -95,7 +95,7 @@
 # Format: "HOST_PATH:CONTAINER_PATH" pairs, one per line.
 # ---------------------------------------------------------------------------
 
-#PC_MOUNTS=(
+#EXTRA_MOUNTS=(
 #  "${HOME}/code:/home/dev/code"
 #)
 
