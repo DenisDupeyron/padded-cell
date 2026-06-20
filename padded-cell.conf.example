@@ -100,10 +100,29 @@
 #)
 
 # ---------------------------------------------------------------------------
-# Extra build / run arguments
+# Extra build arguments
 #
-# Raw flags appended to `docker build` / `docker run` (or equivalent).
+# Raw flags appended to the image build (docker/podman build).
+#
+# Builds reuse the layer cache, so a plain `padded-cell build` may NOT pull a
+# newer base image or newer packages. To force a clean refresh of the base
+# image and every package layer (security updates, a newer Debian testing
+# snapshot), set the flags below, run `padded-cell build`, then revert for
+# fast cached rebuilds. --pull re-fetches the base; --no-cache rebuilds all
+# layers.
 # ---------------------------------------------------------------------------
 
-#EXTRA_BUILD_ARGS=
-#EXTRA_RUN_ARGS=
+#EXTRA_BUILD_ARGS="--pull --no-cache"
+
+# ---------------------------------------------------------------------------
+# Extra run arguments
+#
+# Raw flags appended to the container run (docker/podman run). Combine flags
+# in a single string as needed.
+# Note: --rm and --restart cannot be set here -- the container is always
+# ephemeral.
+# ---------------------------------------------------------------------------
+
+#EXTRA_RUN_ARGS="-e EDITOR=nvim"
+#EXTRA_RUN_ARGS="-p 8080:8080"
+#EXTRA_RUN_ARGS="--network=host -e EDITOR=nvim"

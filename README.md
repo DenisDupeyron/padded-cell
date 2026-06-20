@@ -13,11 +13,31 @@ cd padded-cell
 
 ## Build
 
-One-time after install, and again whenever you change `PACKAGES` or `DEBIAN_SUITE`:
+Run once after install. Re-run when you change build-affecting config
+(`PACKAGES`, `DEBIAN_SUITE`, `USERNAME`, `UID_OVERRIDE`/`GID_OVERRIDE`, `TZ`,
+`LOCALE`, `EXTRA_BUILD_ARGS`), or to refresh the image with newer packages.
 
 ```bash
 padded-cell build
 ```
+
+### Refreshing the image
+
+Rebuilds reuse Docker's layer cache, so a plain `padded-cell build` can reuse
+the cached package layer and the cached base image without pulling anything
+newer. To force a clean refresh (for example to pick up security updates or a
+newer Debian `testing` snapshot), bust the cache with `--pull --no-cache`.
+
+Set it in `~/.config/padded-cell.conf` (an inline `EXTRA_BUILD_ARGS=... padded-cell build`
+will NOT work — the config loader resets the variable before sourcing the file):
+
+```bash
+EXTRA_BUILD_ARGS="--pull --no-cache"
+```
+
+Then run `padded-cell build`. `--pull` re-fetches the base image; `--no-cache`
+rebuilds every layer so apt installs the latest packages. Revert it afterwards
+for fast cached rebuilds.
 
 ## Run
 
@@ -47,8 +67,8 @@ The config file lives at `~/.config/padded-cell.conf`. On first install, padded-
 | `PODMAN_MACHINE` | `podman-machine-default` | Podman machine name. Used only when `RUNTIME=podman-machine`. |
 | `PACKAGES` | _(see example)_ | Bash array. The user toolchain installed on top of the base image. Base packages (`bash`, `ca-certificates`, `tzdata`, `ncurses-term`, `sudo`) are baked into the Dockerfile and not listed here. |
 | `EXTRA_MOUNTS` | _(none)_ | Bash array of `host:container` path pairs for extra bind mounts at run time. |
-| `EXTRA_BUILD_ARGS` | _(none)_ | Raw flags appended to `docker build` (or equivalent). |
-| `EXTRA_RUN_ARGS` | _(none)_ | Raw flags appended to `docker run` (or equivalent). |
+| `EXTRA_BUILD_ARGS` | _(none)_ | Raw flags appended to the image build. Set `"--pull --no-cache"` to force a clean image refresh (see [Refreshing the image](#refreshing-the-image)). |
+| `EXTRA_RUN_ARGS` | _(none)_ | Raw flags appended to the container run, e.g. `-e VAR=val`, `-p 8080:8080`, `--network=host`. Cannot set `--rm`/`--restart` (the container is always ephemeral). |
 
 ## Runtime / provider matrix
 
