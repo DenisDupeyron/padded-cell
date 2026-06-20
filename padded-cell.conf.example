@@ -1,0 +1,109 @@
+# padded-cell.conf.example
+#
+# This is the shipped example configuration file for padded-cell.
+# The real config lives at: ~/.config/padded-cell.conf
+# Copy what you need there and uncomment only what you change.
+#
+# Format: plain bash. Sourced directly by padded-cell scripts.
+# Every variable is optional; defaults are applied when unset.
+#
+# NOTE: padded-cell only STARTS a container runtime (Docker, Colima, Podman),
+# it never configures or installs one. For one-time provider setup, see README.
+
+# ---------------------------------------------------------------------------
+# Identity
+# ---------------------------------------------------------------------------
+
+# Username inside the container.
+#USERNAME=dev
+
+# Override the UID/GID used inside the container (defaults to host UID/GID).
+#UID_OVERRIDE=
+#GID_OVERRIDE=
+
+# ---------------------------------------------------------------------------
+# Locale and timezone
+# ---------------------------------------------------------------------------
+
+#LOCALE=C.UTF-8
+#TZ=America/Denver
+
+# ---------------------------------------------------------------------------
+# Image
+# ---------------------------------------------------------------------------
+
+# Debian suite used when building the image.
+#DEBIAN_SUITE=testing
+
+# Name (and optional tag) of the built image.
+#IMAGE=padded-cell
+
+# ---------------------------------------------------------------------------
+# Container
+# ---------------------------------------------------------------------------
+
+#CONTAINER_HOSTNAME=padded-cell
+
+# Directory on the host that is bind-mounted as the container user's $HOME.
+#HOST_HOME="${HOME}/padded-cell-home"
+
+# ---------------------------------------------------------------------------
+# Runtime selection
+# ---------------------------------------------------------------------------
+
+# Which runtime flavor to use.
+# Values: docker-desktop | colima | docker | podman | podman-machine
+# Leave empty to auto-detect (precedence: docker > podman; on macOS the active
+# docker context is inspected to distinguish colima vs docker-desktop).
+#RUNTIME=
+
+# Colima profile name (only used when RUNTIME=colima).
+#COLIMA_PROFILE=default
+
+# Podman machine name (only used when RUNTIME=podman).
+#PODMAN_MACHINE=podman-machine-default
+
+# ---------------------------------------------------------------------------
+# Packages
+#
+# This is the non-mandatory toolchain layer installed on top of the base image.
+# The always-needed base packages (bash, ca-certificates, tzdata,
+# ncurses-term, sudo) are baked into the Dockerfile and are not listed here.
+#
+# Modify this list to add or remove tools from your image.
+# ---------------------------------------------------------------------------
+
+#PACKAGES=(
+#  neovim
+#  tmuxp          # pulls in tmux
+#  git
+#  curl
+#  wget
+#  ripgrep
+#  fd-find        # binary is fdfind; image symlinks it to fd
+#  build-essential
+#  nodejs
+#  npm
+#  python3
+#  unzip
+#)
+
+# ---------------------------------------------------------------------------
+# Mounts
+#
+# Extra bind mounts passed to the container at run time.
+# Format: "HOST_PATH:CONTAINER_PATH" pairs, one per line.
+# ---------------------------------------------------------------------------
+
+#PC_MOUNTS=(
+#  "${HOME}/code:/home/dev/code"
+#)
+
+# ---------------------------------------------------------------------------
+# Extra build / run arguments
+#
+# Raw flags appended to `docker build` / `docker run` (or equivalent).
+# ---------------------------------------------------------------------------
+
+#EXTRA_BUILD_ARGS=
+#EXTRA_RUN_ARGS=
