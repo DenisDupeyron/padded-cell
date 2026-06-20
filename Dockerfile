@@ -1,5 +1,5 @@
 ARG DEBIAN_SUITE=testing
-FROM debian:${DEBIAN_SUITE}-slim
+FROM debian:${DEBIAN_SUITE}
 
 ARG USERNAME=dev
 ARG UID=501

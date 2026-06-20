@@ -32,7 +32,10 @@
 # Image
 # ---------------------------------------------------------------------------
 
-# Debian suite used when building the image.
+# Debian image tag used when building. Defaults to the full image (keeps man
+# pages, docs, and locales). Append -slim for a smaller image that strips man
+# pages/docs/locales -- including for packages you install later, so `man`
+# stops working. Examples: testing, stable, testing-slim, stable-slim.
 #DEBIAN_SUITE=testing
 
 # Name (and optional tag) of the built image.

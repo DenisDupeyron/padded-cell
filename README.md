@@ -1,6 +1,6 @@
 # padded-cell
 
-A single Bash CLI that manages a disposable Debian Linux dev container with a persistent bind-mounted home directory. The container holds the tools and is ephemeral. The home directory holds your data and config and survives every rebuild. Works on macOS and Linux with Docker or Podman.
+Manage disposable Debian Linux dev container with a persistent bind-mounted home directory. The container holds the tools and is ephemeral. The home directory holds your data and config and survives every rebuild. Works on macOS and Linux with Docker or Podman.
 
 ## Install
 
@@ -26,7 +26,7 @@ padded-cell build
 Rebuilds reuse Docker's layer cache, so a plain `padded-cell build` can reuse
 the cached package layer and the cached base image without pulling anything
 newer. To force a clean refresh (for example to pick up security updates or a
-newer Debian `testing` snapshot), bust the cache with `--pull --no-cache`.
+newer Debian `testing` snapshot), clear the cache with `--pull --no-cache`.
 
 Set it in `~/.config/padded-cell.conf` (an inline `EXTRA_BUILD_ARGS=... padded-cell build`
 will NOT work — the config loader resets the variable before sourcing the file):
@@ -58,7 +58,7 @@ The config file lives at `~/.config/padded-cell.conf`. On first install, padded-
 | `GID_OVERRIDE` | _(host GID)_ | Override the GID used inside the container. |
 | `LOCALE` | `C.UTF-8` | Locale set inside the container. |
 | `TZ` | `America/Denver` | Timezone set inside the container. |
-| `DEBIAN_SUITE` | `testing` | Debian suite used when building the image. |
+| `DEBIAN_SUITE` | `testing` | Debian image tag to build from. Full image by default (keeps man pages + docs). Append `-slim` (e.g. `testing-slim`) for a smaller image that strips man pages/docs/locales, including for packages installed later. |
 | `IMAGE` | `padded-cell` | Name (and optional tag) of the built image. |
 | `CONTAINER_HOSTNAME` | `padded-cell` | Hostname inside the container. |
 | `HOST_HOME` | `$HOME/padded-cell-home` | Host directory bind-mounted as the container user's `$HOME`. |
