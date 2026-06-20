@@ -14,8 +14,10 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # Always-needed base. ncurses-term carries the alacritty terminfo entry.
 # sudo lets me trial packages by hand inside the container.
+# man-db+less make `man` work; bash-completion enables subcommand completion.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         bash ca-certificates tzdata ncurses-term sudo \
+        man-db less bash-completion \
     && ln -sf "/usr/share/zoneinfo/${TZ}" /etc/localtime \
     && rm -rf /var/lib/apt/lists/*
 

@@ -43,13 +43,14 @@ pc_userns_args() {
 }
 
 # pc_home_mount <host_home> <username> <flavor>
-# Validates host_home dir exists, then echoes the -v bind-mount spec.
+# Creates host_home if absent, then echoes the -v bind-mount spec.
 pc_home_mount() {
     local host_home="${1:?pc_home_mount requires host_home}"
     local username="${2:?pc_home_mount requires username}"
     local flavor="${3:?pc_home_mount requires flavor}"
     if [ ! -d "${host_home}" ]; then
-        pc_die "host home not found: ${host_home}"
+        mkdir -p "${host_home}" || pc_die "could not create host home: ${host_home}"
+        pc_info "created host home: ${host_home}"
     fi
     echo "${host_home}:/home/${username}$(pc_mount_label "${flavor}")"
 }

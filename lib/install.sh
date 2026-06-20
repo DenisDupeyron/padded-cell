@@ -19,6 +19,8 @@ pc_cmd_install() {
     # shellcheck disable=SC2154
     local entrypoint
     entrypoint="$(pc_resolve_self "${REPO_DIR}/padded-cell")"
+    local shell_name reload_hint=""
+    shell_name="$(basename "${SHELL:-}")"
 
     # Step 1: verify entrypoint exists
     if [ ! -f "${entrypoint}" ]; then
@@ -47,8 +49,6 @@ pc_cmd_install() {
             ;;
         *)
             local rc_file=""
-            local shell_name
-            shell_name="$(basename "${SHELL:-}")"
             case "${shell_name}" in
                 zsh)
                     rc_file="${HOME}/.zshrc"
@@ -65,12 +65,14 @@ pc_cmd_install() {
                         pc_info "created ${fish_file}"
                     fi
                     rc_file=""
+                    reload_hint="Restart your shell to pick up the new PATH."
                     ;;
                 *)
                     pc_warn "unknown shell '${shell_name}'; add ~/.local/bin to PATH manually:"
                     # shellcheck disable=SC2016
                     printf '  export PATH="${HOME}/.local/bin:${PATH}"\n' >&2
                     rc_file=""
+                    reload_hint="Restart your shell to pick up the new PATH."
                     ;;
             esac
             if [ -n "${rc_file}" ]; then
@@ -84,6 +86,7 @@ pc_cmd_install() {
                     } >> "${rc_file}"
                     pc_info "appended PATH block to ${rc_file}"
                 fi
+                reload_hint="Reload your shell:  source ${rc_file}  (or restart your terminal)."
             fi
             ;;
     esac
@@ -106,7 +109,10 @@ pc_cmd_install() {
     # Step 6: next-step guidance
     pc_info "installation complete"
     printf '\nNext steps:\n' >&2
-    printf '  1. Reload your shell or run:  source ~/%s\n' ".${shell_name:-bash}rc" >&2
-    printf '     (or restart your terminal)\n' >&2
-    printf '  2. Then run:  padded-cell build\n' >&2
+    if [ -n "${reload_hint}" ]; then
+        printf '  1. %s\n' "${reload_hint}" >&2
+        printf '  2. Then run:  padded-cell build\n' >&2
+    else
+        printf '  1. Run:  padded-cell build\n' >&2
+    fi
 }

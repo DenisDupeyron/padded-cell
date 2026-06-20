@@ -1,6 +1,6 @@
 # padded-cell
 
-Manage disposable Debian Linux dev container with a persistent bind-mounted home directory. The container holds the tools and is ephemeral. The home directory holds your data and config and survives every rebuild. Works on macOS and Linux with Docker or Podman.
+Manage disposable Debian Linux dev containers with a persistent bind-mounted home directory. The container holds the tools and is ephemeral. The home directory holds your data and config and survives every rebuild. Works on macOS and Linux with Docker or Podman.
 
 ## Install
 
@@ -8,7 +8,7 @@ Manage disposable Debian Linux dev container with a persistent bind-mounted home
 git clone <this repo>
 cd padded-cell
 ./padded-cell install
-# then: source ~/.zshrc  (or restart your shell)
+# then restart your shell, or source the rc file install reports (e.g. ~/.zshrc or ~/.bashrc)
 ```
 
 ## Build

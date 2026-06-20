@@ -32,7 +32,7 @@ pc_load_config() {
     # shellcheck disable=SC2034
     PODMAN_MACHINE="podman-machine-default"
     # shellcheck disable=SC2034
-    PACKAGES=(neovim tmuxp git curl wget ripgrep fd-find build-essential nodejs npm python3 unzip)
+    PACKAGES=(neovim git curl wget ripgrep fd-find build-essential nodejs npm python3 unzip)
     # shellcheck disable=SC2034
     EXTRA_MOUNTS=()
     # shellcheck disable=SC2034

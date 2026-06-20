@@ -70,25 +70,29 @@
 # Packages
 #
 # This is the non-mandatory toolchain layer installed on top of the base image.
-# The always-needed base packages (bash, ca-certificates, tzdata,
-# ncurses-term, sudo) are baked into the Dockerfile and are not listed here.
+# The always-needed base packages (bash, ca-certificates, tzdata, ncurses-term,
+# sudo, man-db, less, bash-completion) are baked into the Dockerfile and are not
+# listed here.
+#
+# Packages marked "lazyvim" are LazyVim runtime dependencies (Treesitter
+# compiler, Telescope tools, Mason LSP installs). LazyVim also needs a Nerd Font,
+# which is a host-terminal setting, not a package.
 #
 # Modify this list to add or remove tools from your image.
 # ---------------------------------------------------------------------------
 
 #PACKAGES=(
-#  neovim
-#  tmuxp          # pulls in tmux
 #  git
-#  curl
-#  wget
-#  ripgrep
-#  fd-find        # binary is fdfind; image symlinks it to fd
-#  build-essential
-#  nodejs
-#  npm
-#  python3
-#  unzip
+#  neovim           # lazyvim
+#  curl             # lazyvim (Mason downloads)
+#  wget             # lazyvim (Mason downloads)
+#  ripgrep          # lazyvim (Telescope live grep)
+#  fd-find          # lazyvim (Telescope find_files); binary is fdfind, image symlinks it to fd
+#  build-essential  # lazyvim (Treesitter / native compiles)
+#  nodejs           # lazyvim (Mason LSP servers)
+#  npm              # lazyvim (Mason LSP servers)
+#  python3          # lazyvim (Mason / Python provider)
+#  unzip            # lazyvim (Mason installs)
 #)
 
 # ---------------------------------------------------------------------------
