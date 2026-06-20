@@ -111,6 +111,14 @@ pc_run_base_args() {
     if [ -n "${EXTRA_RUN_ARGS:-}" ]; then
         local -a extra_args
         read -ra extra_args <<< "${EXTRA_RUN_ARGS}"
+        local _era_tok
+        for _era_tok in "${extra_args[@]}"; do
+            case "${_era_tok}" in
+                --rm|--rm=*|--restart|--restart=*)
+                    pc_die "EXTRA_RUN_ARGS must not override the ephemeral container contract (found: ${_era_tok}); --rm is fixed"
+                    ;;
+            esac
+        done
         _pc_run_args+=("${extra_args[@]}")
     fi
 }
