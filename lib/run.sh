@@ -38,5 +38,5 @@ pc_cmd_run() {
     pc_run_base_args "${flavor}"
 
     # exec replaces the shell; --rm is already in _pc_run_args from pc_run_base_args
-    exec "${cli}" run "${_pc_run_args[@]}" "${IMAGE}:latest" "$@"
+    exec "${cli}" run "${_pc_run_args[@]}" "${IMAGE}:latest" "${@}"
 }

@@ -73,7 +73,7 @@ case "${subcommand}" in
         ;;
     run)
         shift
-        pc_cmd_run "$@"
+        pc_cmd_run "${@}"
         ;;
     -h|--help|help)
         usage

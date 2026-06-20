@@ -79,7 +79,6 @@ pc_extra_mounts_args() {
 pc_run_base_args() {
     local flavor="${1:?pc_run_base_args requires a flavor argument}"
 
-    declare -ga _pc_run_args
     _pc_run_args=()
 
     # shellcheck disable=SC2154

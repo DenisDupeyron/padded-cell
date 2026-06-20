@@ -17,7 +17,8 @@ _PC_INSTALL_SH=1
 #   - bootstraps ~/.config/padded-cell.conf from the example (if absent)
 pc_cmd_install() {
     # shellcheck disable=SC2154
-    local entrypoint="${REPO_DIR}/padded-cell"
+    local entrypoint
+    entrypoint="$(pc_resolve_self "${REPO_DIR}/padded-cell")"
 
     # Step 1: verify entrypoint exists
     if [ ! -f "${entrypoint}" ]; then
@@ -68,7 +69,7 @@ pc_cmd_install() {
                 *)
                     pc_warn "unknown shell '${shell_name}'; add ~/.local/bin to PATH manually:"
                     # shellcheck disable=SC2016
-                    printf '  export PATH="%s/.local/bin:$PATH"\n' "${HOME}" >&2
+                    printf '  export PATH="${HOME}/.local/bin:${PATH}"\n' >&2
                     rc_file=""
                     ;;
             esac
@@ -79,7 +80,7 @@ pc_cmd_install() {
                     {
                         printf '\n# padded-cell PATH\n'
                         # shellcheck disable=SC2016
-                        printf 'export PATH="%s/.local/bin:${PATH}"\n' "${HOME}"
+                        printf 'export PATH="${HOME}/.local/bin:${PATH}"\n'
                     } >> "${rc_file}"
                     pc_info "appended PATH block to ${rc_file}"
                 fi

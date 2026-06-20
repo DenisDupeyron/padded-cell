@@ -60,7 +60,7 @@
 # Colima profile name (only used when RUNTIME=colima).
 #COLIMA_PROFILE=default
 
-# Podman machine name (only used when RUNTIME=podman).
+# Podman machine name (only used when RUNTIME=podman-machine).
 #PODMAN_MACHINE=podman-machine-default
 
 # ---------------------------------------------------------------------------
