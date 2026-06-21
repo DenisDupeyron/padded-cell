@@ -10,13 +10,15 @@ _PC_MOUNT_SH=1
 # shellcheck source=lib/home.sh
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/home.sh"
 
-# pc_mount_label <flavor>
+# pc_mount_label
 # On Linux when selinuxenabled exists and exits 0: echo ":z"
 # Otherwise: echo ""
 # Never relabels on macOS. Uses :z (shared) rather than :Z (private) so the
 # mounted host paths stay accessible to the host and other containers.
 pc_mount_label() {
-    if [ "$(pc_os)" = "linux" ] && pc_have selinuxenabled && selinuxenabled; then
+    local os
+    os="$(pc_os)"
+    if [ "${os}" = "linux" ] && pc_have selinuxenabled && selinuxenabled; then
         echo ":z"
     else
         echo ""
@@ -45,21 +47,25 @@ pc_userns_args() {
     esac
 }
 
-# pc_extra_mounts_args <flavor>
-# Iterates EXTRA_MOUNTS (host:container pairs), validates each host path exists,
-# and prints each as a bind-mount spec. Emits nothing if EXTRA_MOUNTS is empty.
+# pc_extra_mounts_args
+# Iterates EXTRA_MOUNTS (host:container pairs), validates each entry, and prints
+# each as a bind-mount spec. Emits nothing if EXTRA_MOUNTS is empty.
 pc_extra_mounts_args() {
-    local flavor="${1:?pc_extra_mounts_args requires a flavor argument}"
     # shellcheck disable=SC2154,SC2153
     if [ "${#EXTRA_MOUNTS[@]}" -gt 0 ]; then
         local entry host_part container_part
         for entry in "${EXTRA_MOUNTS[@]}"; do
+            case "${entry}" in
+                *$'\t'*|*$'\n'*) pc_die "extra mount contains a tab or newline, which is unsupported: ${entry}" ;;
+                *:*) ;;
+                *) pc_die "extra mount must be HOST:CONTAINER (missing ':'): ${entry}" ;;
+            esac
             host_part="${entry%%:*}"
             container_part="${entry#*:}"
             if [ ! -e "${host_part}" ]; then
                 pc_die "extra mount host path not found: ${host_part}"
             fi
-            echo "${host_part}:${container_part}$(pc_mount_label "${flavor}")"
+            echo "${host_part}:${container_part}$(pc_mount_label)"
         done
     fi
 }
@@ -77,7 +83,7 @@ pc_run_base_args() {
     home_name="$(pc_resolve_home "${start_dir}")" || return 1
     home_dir="$(pc_state_dir)/${home_name}"
     base="$(basename "${start_dir}")"
-    label="$(pc_mount_label "${flavor}")"
+    label="$(pc_mount_label)"
 
     _pc_run_args+=(--rm -it --name "${home_name}" --hostname "${home_name}")
 
@@ -86,7 +92,7 @@ pc_run_base_args() {
     _pc_run_args+=(-v "${start_dir}:/home/${USERNAME}/${base}${label}")
 
     local extra_mounts extra_line
-    extra_mounts="$(pc_extra_mounts_args "${flavor}")" || return 1
+    extra_mounts="$(pc_extra_mounts_args)" || return 1
     while IFS= read -r extra_line; do
         [ -z "${extra_line}" ] && continue
         _pc_run_args+=(-v "${extra_line}")
@@ -104,17 +110,15 @@ pc_run_base_args() {
     fi
 
     # shellcheck disable=SC2154
-    if [ -n "${EXTRA_RUN_ARGS:-}" ]; then
-        local -a extra_args
-        read -ra extra_args <<< "${EXTRA_RUN_ARGS}"
+    if [ "${#EXTRA_RUN_ARGS[@]}" -gt 0 ]; then
         local _era_tok
-        for _era_tok in "${extra_args[@]}"; do
+        for _era_tok in "${EXTRA_RUN_ARGS[@]}"; do
             case "${_era_tok}" in
                 --rm|--rm=*|--restart|--restart=*)
                     pc_die "EXTRA_RUN_ARGS must not override the ephemeral container contract (found: ${_era_tok}); --rm is fixed"
                     ;;
             esac
         done
-        _pc_run_args+=("${extra_args[@]}")
+        _pc_run_args+=("${EXTRA_RUN_ARGS[@]}")
     fi
 }

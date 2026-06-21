@@ -25,14 +25,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # fd-find ships the binary as `fdfind`; symlink to `fd` for compatibility.
 ARG PACKAGES=""
 RUN apt-get update \
-    && [ -z "${PACKAGES}" ] || apt-get install -y --no-install-recommends ${PACKAGES} \
-    && if command -v fdfind >/dev/null 2>&1; then ln -s "$(command -v fdfind)" /usr/local/bin/fd; fi \
+    && if [ -n "${PACKAGES}" ]; then apt-get install -y --no-install-recommends ${PACKAGES}; fi \
+    && if command -v fdfind >/dev/null 2>&1; then ln -sf "$(command -v fdfind)" /usr/local/bin/fd; fi \
     && rm -rf /var/lib/apt/lists/*
 
 # Match the host user so bind-mounted files are owned by me.
 # Passwordless sudo: safe in this sandbox.
 RUN groupadd -g "${GID}" "${USERNAME}" 2>/dev/null || true \
     && useradd -m -u "${UID}" -g "${GID}" -s /bin/bash "${USERNAME}" 2>/dev/null || true \
+    && if [ "$(getent passwd "${USERNAME}" | cut -d: -f3)" != "${UID}" ]; then \
+         echo "padded-cell: user ${USERNAME} was not created with UID ${UID}" >&2; exit 1; \
+       fi \
     && echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/${USERNAME}" \
     && chmod 0440 "/etc/sudoers.d/${USERNAME}"
 

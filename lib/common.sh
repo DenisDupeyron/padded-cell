@@ -30,7 +30,7 @@ pc_os() {
 
 pc_resolve_self() {
     local target="${1}"
-    local dir
+    local dir resolved_dir
     while [ -L "${target}" ]; do
         dir="$(cd "$(dirname "${target}")" && pwd)"
         target="$(readlink "${target}")"
@@ -39,7 +39,8 @@ pc_resolve_self() {
             *) target="${dir}/${target}" ;;
         esac
     done
-    echo "$(cd "$(dirname "${target}")" && pwd)/$(basename "${target}")"
+    resolved_dir="$(cd "$(dirname "${target}")" && pwd)" || pc_die "cannot resolve directory of ${target}"
+    printf '%s/%s\n' "${resolved_dir}" "$(basename "${target}")"
 }
 
 pc_repo_dir() {

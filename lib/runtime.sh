@@ -54,16 +54,19 @@ pc_detect_runtime() {
                 default)
                     if [ -d "/Applications/Docker.app" ]; then
                         echo "docker-desktop"
-                    else
-                        echo "docker"
+                        return 0
                     fi
-                    return 0
-                    ;;
-                *)
-                    echo "docker"
-                    return 0
                     ;;
             esac
+            # Native docker cannot work on macOS, so a docker CLI with no usable
+            # context means prefer an installed podman machine, else assume Docker
+            # Desktop (which yields a clear macOS install-guidance error if absent).
+            if pc_have podman; then
+                echo "podman-machine"
+            else
+                echo "docker-desktop"
+            fi
+            return 0
         fi
 
         # Linux with docker

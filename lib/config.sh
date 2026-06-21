@@ -32,22 +32,22 @@ pc_load_config() {
     # shellcheck disable=SC2034
     EXTRA_MOUNTS=()
     # shellcheck disable=SC2034
-    EXTRA_BUILD_ARGS=""
+    EXTRA_BUILD_ARGS=()
     # shellcheck disable=SC2034
-    EXTRA_RUN_ARGS=""
+    EXTRA_RUN_ARGS=()
 
     if [ -f "${PC_CONFIG}" ]; then
         # shellcheck source=/dev/null
         . "${PC_CONFIG}"
     fi
 
-    uid="${UID_OVERRIDE:-$(id -u)}"
+    PC_UID="${UID_OVERRIDE:-$(id -u)}"
     # shellcheck disable=SC2034
-    gid="${GID_OVERRIDE:-$(id -g)}"
+    PC_GID="${GID_OVERRIDE:-$(id -g)}"
 }
 
 pc_require_nonroot() {
-    if [ "${uid}" -eq 0 ]; then
+    if [ "${PC_UID:?pc_load_config must run before pc_require_nonroot}" -eq 0 ]; then
         pc_die "running as root is not supported"
     fi
 }
@@ -58,4 +58,12 @@ pc_packages_str() {
 
 pc_config_path() {
     echo "${PC_CONFIG}"
+}
+
+pc_image_ref() {
+    local name="${IMAGE##*/}"
+    case "${name}" in
+        *:*) echo "${IMAGE}" ;;
+        *)   echo "${IMAGE}:latest" ;;
+    esac
 }

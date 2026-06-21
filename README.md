@@ -38,7 +38,7 @@ Set it in `~/.config/padded-cell.conf` (an inline `EXTRA_BUILD_ARGS=... padded-c
 will NOT work — the config loader resets the variable before sourcing the file):
 
 ```bash
-EXTRA_BUILD_ARGS="--pull --no-cache"
+EXTRA_BUILD_ARGS=(--pull --no-cache)
 ```
 
 Then run `padded-cell build`. `--pull` re-fetches the base image; `--no-cache`
@@ -71,8 +71,8 @@ The config file lives at `~/.config/padded-cell.conf`. On first install, padded-
 | `PODMAN_MACHINE` | `podman-machine-default` | Podman machine name. Used only when `RUNTIME=podman-machine`. |
 | `PACKAGES` | _(see example)_ | Bash array. The user toolchain installed on top of the base image. Base packages (`bash`, `ca-certificates`, `tzdata`, `ncurses-term`, `sudo`) are baked into the Dockerfile and not listed here. |
 | `EXTRA_MOUNTS` | _(none)_ | Bash array of `host:container` path pairs for extra bind mounts at run time. |
-| `EXTRA_BUILD_ARGS` | _(none)_ | Raw flags appended to the image build. Set `"--pull --no-cache"` to force a clean image refresh (see [Refreshing the image](#refreshing-the-image)). |
-| `EXTRA_RUN_ARGS` | _(none)_ | Raw flags appended to the container run, e.g. `-e VAR=val`, `-p 8080:8080`, `--network=host`. Cannot set `--rm`/`--restart` (the container is always ephemeral). |
+| `EXTRA_BUILD_ARGS` | _(none)_ | Bash array of raw flags appended to the image build. Set `(--pull --no-cache)` to force a clean image refresh (see [Refreshing the image](#refreshing-the-image)). |
+| `EXTRA_RUN_ARGS` | _(none)_ | Bash array of raw flags appended to the container run, e.g. `(-e VAR=val)`, `(-p 8080:8080)`, `(--network=host)`. Each flag/value is a separate element. Cannot set `--rm`/`--restart` (the container is always ephemeral). |
 
 ## Runtime / provider matrix
 

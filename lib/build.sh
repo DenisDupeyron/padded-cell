@@ -15,7 +15,7 @@ pc_cmd_build() {
     pc_load_config
     pc_require_nonroot
 
-    local flavor cli repo packages
+    local flavor cli repo packages image_ref
     flavor="$(pc_detect_runtime)"
     cli="$(pc_cli "${flavor}")"
     pc_ensure_vm "${flavor}"
@@ -27,31 +27,30 @@ pc_cmd_build() {
 
     repo="$(pc_repo_dir)"
     packages="$(pc_packages_str)"
+    image_ref="$(pc_image_ref)"
 
     # Build args as array to preserve quoting
     local -a build_args
     build_args=(
         build
-        -t "${IMAGE}:latest"
+        -t "${image_ref}"
         --build-arg "DEBIAN_SUITE=${DEBIAN_SUITE}"
         --build-arg "USERNAME=${USERNAME}"
-        --build-arg "UID=${uid}"
-        --build-arg "GID=${gid}"
+        --build-arg "UID=${PC_UID}"
+        --build-arg "GID=${PC_GID}"
         --build-arg "TZ=${TZ}"
         --build-arg "LOCALE=${LOCALE}"
         --build-arg "PACKAGES=${packages}"
     )
 
-    # Append any extra build args (split by words)
-    if [ -n "${EXTRA_BUILD_ARGS:-}" ]; then
-        local -a extra
-        read -ra extra <<< "${EXTRA_BUILD_ARGS}"
-        build_args+=("${extra[@]}")
+    # Append any extra build args
+    if [ "${#EXTRA_BUILD_ARGS[@]}" -gt 0 ]; then
+        build_args+=("${EXTRA_BUILD_ARGS[@]}")
     fi
 
     build_args+=("${repo}")  # build context = repo dir
 
-    pc_info "building ${IMAGE}:latest via ${flavor}"
+    pc_info "building ${image_ref} via ${flavor}"
     "${cli}" "${build_args[@]}"
-    pc_info "built ${IMAGE}:latest"
+    pc_info "built ${image_ref}"
 }

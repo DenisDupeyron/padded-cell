@@ -61,7 +61,7 @@ pc_home_name_taken() {
 # otherwise mints a new timestamped name and records it in the index.
 pc_resolve_home() {
     local start_dir="${1:?pc_resolve_home requires start_dir}"
-    local state index name base ts candidate suffix home_dir
+    local state index name base ts candidate suffix home_dir lock _tries
 
     if [ "${start_dir}" = "/" ]; then
         pc_die "refusing to use / as a working directory"
@@ -77,6 +77,21 @@ pc_resolve_home() {
     state="$(pc_state_dir)"
     index="$(pc_index_file)"
     mkdir -p "${state}" || pc_die "could not create state dir: ${state}"
+
+    # Serialize the index read-mint-write so concurrent first runs from the same
+    # directory agree on one home. Best-effort: if the lock cannot be taken
+    # (e.g. a stale lock from a killed process), proceed after a short wait since
+    # a duplicate row is harmless (first match wins). The EXIT trap releases the
+    # lock on every path, including pc_die, because this runs in a $() subshell.
+    lock="${state}/.index.lock"
+    _tries=0
+    while ! mkdir "${lock}" 2>/dev/null; do
+        _tries=$((_tries + 1))
+        [ "${_tries}" -ge 50 ] && break
+        sleep 0.1
+    done
+    # shellcheck disable=SC2064
+    trap "rmdir '${lock}' 2>/dev/null || true" EXIT
 
     if [ -f "${index}" ]; then
         name="$(awk -F'\t' -v p="${start_dir}" '$1==p{print $2; exit}' "${index}")"

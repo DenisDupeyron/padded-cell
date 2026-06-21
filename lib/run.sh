@@ -25,9 +25,10 @@ pc_cmd_run() {
     # shellcheck disable=SC2034
     PC_START_DIR="${PWD}"
 
-    local flavor cli
+    local flavor cli image_ref
     flavor="$(pc_detect_runtime)"
     cli="$(pc_cli "${flavor}")"
+    image_ref="$(pc_image_ref)"
     pc_ensure_vm "${flavor}"
 
     if ! pc_runtime_ready "${flavor}"; then
@@ -35,13 +36,13 @@ pc_cmd_run() {
     fi
 
     # Verify image exists — NEVER auto-build
-    if ! "${cli}" image inspect "${IMAGE}:latest" > /dev/null 2>&1; then
-        pc_die "image ${IMAGE}:latest not found; run: padded-cell build"
+    if ! "${cli}" image inspect "${image_ref}" > /dev/null 2>&1; then
+        pc_die "image ${image_ref} not found; run: padded-cell build"
     fi
 
     # Build run arguments — populates _pc_run_args global
-    pc_run_base_args "${flavor}"
+    pc_run_base_args "${flavor}" || pc_die "could not assemble container run arguments"
 
     # exec replaces the shell; --rm is already in _pc_run_args from pc_run_base_args
-    exec "${cli}" run "${_pc_run_args[@]}" "${IMAGE}:latest" "${@}"
+    exec "${cli}" run "${_pc_run_args[@]}" "${image_ref}" "${@}"
 }

@@ -111,7 +111,7 @@
 # ---------------------------------------------------------------------------
 # Extra build arguments
 #
-# Raw flags appended to the image build (docker/podman build).
+# Raw flags appended to the image build (docker/podman build). Bash array.
 #
 # Builds reuse the layer cache, so a plain `padded-cell build` may NOT pull a
 # newer base image or newer packages. To force a clean refresh of the base
@@ -121,17 +121,17 @@
 # layers.
 # ---------------------------------------------------------------------------
 
-#EXTRA_BUILD_ARGS="--pull --no-cache"
+#EXTRA_BUILD_ARGS=(--pull --no-cache)
 
 # ---------------------------------------------------------------------------
 # Extra run arguments
 #
-# Raw flags appended to the container run (docker/podman run). Combine flags
-# in a single string as needed.
+# Raw flags appended to the container run (docker/podman run). Bash array, so
+# each flag and value is a separate element (quotes and spaces are preserved).
 # Note: --rm and --restart cannot be set here -- the container is always
 # ephemeral.
 # ---------------------------------------------------------------------------
 
-#EXTRA_RUN_ARGS="-e EDITOR=nvim"
-#EXTRA_RUN_ARGS="-p 8080:8080"
-#EXTRA_RUN_ARGS="--network=host -e EDITOR=nvim"
+#EXTRA_RUN_ARGS=(-e EDITOR=nvim)
+#EXTRA_RUN_ARGS=(-p 8080:8080)
+#EXTRA_RUN_ARGS=(--network=host -e EDITOR=nvim)
