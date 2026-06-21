@@ -1,6 +1,12 @@
 # padded-cell
 
-Manage disposable Debian Linux dev containers with a persistent bind-mounted home directory. The container holds the tools and is ephemeral. The home directory holds your data and config and survives every rebuild. Works on macOS and Linux with Docker or Podman.
+Manage disposable Debian Linux dev containers with a per-directory persistent home. The container holds the tools and is ephemeral. Each directory you start padded-cell from gets its own private home that survives every rebuild. Works on macOS and Linux with Docker or Podman.
+
+## Home directories
+
+Each starting directory gets its own private home under `${XDG_STATE_HOME:-~/.local/state}/padded-cell`, named `<dir>-YYYYMMDDHHMMSS`. The mapping from start path to home is recorded in `index.tsv`, so the same starting path always reuses the same home (different paths sharing a basename never collide). The container's name and hostname both match the home name, and the starting directory is bind-mounted into the container home under its own basename (e.g. starting in `/Users/me/foo` mounts it at `/home/<user>/foo`). None of this is configurable. padded-cell refuses to run from `/` or your home directory; run it from a project directory.
+
+Because the container name is derived from the starting path, two simultaneous runs from the same directory (or a leftover container from an unclean exit such as a host crash) collide on the name, and the second run fails with a name-in-use error until the first exits or the stale container is removed (`docker rm <name>` / `podman rm <name>`).
 
 ## Install
 
@@ -60,8 +66,6 @@ The config file lives at `~/.config/padded-cell.conf`. On first install, padded-
 | `TZ` | `America/Denver` | Timezone set inside the container. |
 | `DEBIAN_SUITE` | `testing` | Debian image tag to build from. Full image by default (keeps man pages + docs). Append `-slim` (e.g. `testing-slim`) for a smaller image that strips man pages/docs/locales, including for packages installed later. |
 | `IMAGE` | `padded-cell` | Name (and optional tag) of the built image. |
-| `CONTAINER_HOSTNAME` | `padded-cell` | Hostname inside the container. |
-| `HOST_HOME` | `$HOME/padded-cell-home` | Host directory bind-mounted as the container user's `$HOME`. |
 | `RUNTIME` | _(auto)_ | Runtime flavor. Values: `docker-desktop`, `colima`, `docker`, `podman`, `podman-machine`. Leave empty to auto-detect (precedence: docker > podman; on macOS the active Docker context is inspected to distinguish colima vs docker-desktop). |
 | `COLIMA_PROFILE` | `default` | Colima profile name. Used only when `RUNTIME=colima`. |
 | `PODMAN_MACHINE` | `podman-machine-default` | Podman machine name. Used only when `RUNTIME=podman-machine`. |

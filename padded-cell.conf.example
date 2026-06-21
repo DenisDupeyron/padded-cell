@@ -42,13 +42,15 @@
 #IMAGE=padded-cell
 
 # ---------------------------------------------------------------------------
-# Container
+# Home directories
+#
+# padded-cell gives each starting directory its own private home directory
+# under ${XDG_STATE_HOME:-~/.local/state}/padded-cell, named
+# "<dir>-YYYYMMDDHHMMSS". The same starting path always reuses the same home.
+# The container name and hostname match that home name. The starting directory
+# is bind-mounted into the container home under its own basename. None of this
+# is configurable.
 # ---------------------------------------------------------------------------
-
-#CONTAINER_HOSTNAME=padded-cell
-
-# Directory on the host that is bind-mounted as the container user's $HOME.
-#HOST_HOME="${HOME}/padded-cell-home"
 
 # ---------------------------------------------------------------------------
 # Runtime selection

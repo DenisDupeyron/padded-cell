@@ -36,6 +36,10 @@ RUN groupadd -g "${GID}" "${USERNAME}" 2>/dev/null || true \
     && echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/${USERNAME}" \
     && chmod 0440 "/etc/sudoers.d/${USERNAME}"
 
+COPY entrypoint.sh /usr/local/bin/padded-cell-init
+RUN chmod 0755 /usr/local/bin/padded-cell-init
+
 USER ${USERNAME}
 WORKDIR /home/${USERNAME}
+ENTRYPOINT ["/usr/local/bin/padded-cell-init"]
 CMD ["bash", "-l"]

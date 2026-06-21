@@ -28,6 +28,9 @@ export REPO_DIR
 # shellcheck source=lib/config.sh
 # shellcheck disable=SC1091
 . "${REPO_DIR}/lib/config.sh"
+# shellcheck source=lib/home.sh
+# shellcheck disable=SC1091
+. "${REPO_DIR}/lib/home.sh"
 # shellcheck source=lib/runtime.sh
 # shellcheck disable=SC1091
 . "${REPO_DIR}/lib/runtime.sh"

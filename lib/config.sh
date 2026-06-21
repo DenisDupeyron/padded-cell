@@ -22,10 +22,6 @@ pc_load_config() {
     # shellcheck disable=SC2034
     IMAGE="padded-cell"
     # shellcheck disable=SC2034
-    CONTAINER_HOSTNAME="padded-cell"
-    # shellcheck disable=SC2034
-    HOST_HOME="${HOME}/padded-cell-home"
-    # shellcheck disable=SC2034
     RUNTIME=""
     # shellcheck disable=SC2034
     COLIMA_PROFILE="default"

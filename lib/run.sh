@@ -12,6 +12,8 @@
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/runtime.sh"
 # shellcheck source=lib/vm.sh
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/vm.sh"
+# shellcheck source=lib/home.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/home.sh"
 
 # pc_cmd_run [cmd...]
 #   Starts the padded-cell container. If cmd is given, runs it instead of the
@@ -19,6 +21,9 @@
 pc_cmd_run() {
     pc_load_config
     pc_require_nonroot
+
+    # shellcheck disable=SC2034
+    PC_START_DIR="${PWD}"
 
     local flavor cli
     flavor="$(pc_detect_runtime)"

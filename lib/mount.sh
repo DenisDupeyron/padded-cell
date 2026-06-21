@@ -7,14 +7,17 @@ _PC_MOUNT_SH=1
 
 # shellcheck source=lib/common.sh
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/common.sh"
+# shellcheck source=lib/home.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/home.sh"
 
 # pc_mount_label <flavor>
-# On Linux when selinuxenabled exists and exits 0: echo ":Z"
+# On Linux when selinuxenabled exists and exits 0: echo ":z"
 # Otherwise: echo ""
-# Never :Z on macOS.
+# Never relabels on macOS. Uses :z (shared) rather than :Z (private) so the
+# mounted host paths stay accessible to the host and other containers.
 pc_mount_label() {
     if [ "$(pc_os)" = "linux" ] && pc_have selinuxenabled && selinuxenabled; then
-        echo ":Z"
+        echo ":z"
     else
         echo ""
     fi
@@ -40,19 +43,6 @@ pc_userns_args() {
             echo ""
             ;;
     esac
-}
-
-# pc_home_mount <host_home> <username> <flavor>
-# Creates host_home if absent, then echoes the -v bind-mount spec.
-pc_home_mount() {
-    local host_home="${1:?pc_home_mount requires host_home}"
-    local username="${2:?pc_home_mount requires username}"
-    local flavor="${3:?pc_home_mount requires flavor}"
-    if [ ! -d "${host_home}" ]; then
-        mkdir -p "${host_home}" || pc_die "could not create host home: ${host_home}"
-        pc_info "created host home: ${host_home}"
-    fi
-    echo "${host_home}:/home/${username}$(pc_mount_label "${flavor}")"
 }
 
 # pc_extra_mounts_args <flavor>
@@ -82,13 +72,18 @@ pc_run_base_args() {
 
     _pc_run_args=()
 
-    # shellcheck disable=SC2154
-    _pc_run_args+=(--rm -it --hostname "${CONTAINER_HOSTNAME}")
+    local start_dir home_name home_dir base label
+    start_dir="${PC_START_DIR:-${PWD}}"
+    home_name="$(pc_resolve_home "${start_dir}")" || return 1
+    home_dir="$(pc_state_dir)/${home_name}"
+    base="$(basename "${start_dir}")"
+    label="$(pc_mount_label "${flavor}")"
 
-    local home_mount
-    # shellcheck disable=SC2154,SC2153
-    home_mount="$(pc_home_mount "${HOST_HOME}" "${USERNAME}" "${flavor}")" || return 1
-    _pc_run_args+=(-v "${home_mount}")
+    _pc_run_args+=(--rm -it --name "${home_name}" --hostname "${home_name}")
+
+    # shellcheck disable=SC2154
+    _pc_run_args+=(-v "${home_dir}:/home/${USERNAME}${label}")
+    _pc_run_args+=(-v "${start_dir}:/home/${USERNAME}/${base}${label}")
 
     local extra_mounts extra_line
     extra_mounts="$(pc_extra_mounts_args "${flavor}")" || return 1
