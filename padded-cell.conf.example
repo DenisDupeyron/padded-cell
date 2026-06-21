@@ -126,12 +126,13 @@
 # ---------------------------------------------------------------------------
 # Extra run arguments
 #
-# Raw flags appended to the container run (docker/podman run). Bash array, so
+# Raw flags appended to container creation (docker/podman run). Bash array, so
 # each flag and value is a separate element (quotes and spaces are preserved).
-# Note: --rm and --restart cannot be set here -- the container is always
-# ephemeral.
+#
+# The per-directory container persists after you exit and is reused on the next
+# run. To make it ephemeral (removed on exit) instead, add --rm here.
 # ---------------------------------------------------------------------------
 
 #EXTRA_RUN_ARGS=(-e EDITOR=nvim)
 #EXTRA_RUN_ARGS=(-p 8080:8080)
-#EXTRA_RUN_ARGS=(--network=host -e EDITOR=nvim)
+#EXTRA_RUN_ARGS=(--rm)              # remove the container on exit (ephemeral)

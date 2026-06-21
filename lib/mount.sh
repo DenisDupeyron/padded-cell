@@ -71,7 +71,8 @@ pc_extra_mounts_args() {
 }
 
 # pc_run_base_args <flavor>
-# Populates global array _pc_run_args with complete docker/podman run arguments.
+# Populates global array _pc_run_args with docker/podman "run" arguments for
+# CREATING the container, and sets _pc_container_name to the container name.
 # Callers use: "${_pc_run_args[@]}"
 pc_run_base_args() {
     local flavor="${1:?pc_run_base_args requires a flavor argument}"
@@ -81,11 +82,13 @@ pc_run_base_args() {
     local start_dir home_name home_dir base label
     start_dir="${PC_START_DIR:-${PWD}}"
     home_name="$(pc_resolve_home "${start_dir}")" || return 1
+    # shellcheck disable=SC2034
+    _pc_container_name="${home_name}"
     home_dir="$(pc_state_dir)/${home_name}"
     base="$(basename "${start_dir}")"
     label="$(pc_mount_label)"
 
-    _pc_run_args+=(--rm -it --name "${home_name}" --hostname "${home_name}")
+    _pc_run_args+=(-it --name "${home_name}" --hostname "${home_name}")
 
     # shellcheck disable=SC2154
     _pc_run_args+=(-v "${home_dir}:/home/${USERNAME}${label}")
@@ -111,14 +114,6 @@ pc_run_base_args() {
 
     # shellcheck disable=SC2154
     if [ "${#EXTRA_RUN_ARGS[@]}" -gt 0 ]; then
-        local _era_tok
-        for _era_tok in "${EXTRA_RUN_ARGS[@]}"; do
-            case "${_era_tok}" in
-                --rm|--rm=*|--restart|--restart=*)
-                    pc_die "EXTRA_RUN_ARGS must not override the ephemeral container contract (found: ${_era_tok}); --rm is fixed"
-                    ;;
-            esac
-        done
         _pc_run_args+=("${EXTRA_RUN_ARGS[@]}")
     fi
 }

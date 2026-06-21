@@ -1,12 +1,14 @@
 # padded-cell
 
-Manage disposable Debian Linux dev containers with a per-directory persistent home. The container holds the tools and is ephemeral. Each directory you start padded-cell from gets its own private home that survives every rebuild. Works on macOS and Linux with Docker or Podman.
+Manage Debian Linux dev containers with a per-directory persistent home. The container holds the tools; each directory you start padded-cell from gets its own container and its own private home that survives every rebuild. The container persists after you exit and is reused next time. Works on macOS and Linux with Docker or Podman.
 
 ## Home directories
 
 Each starting directory gets its own private home under `${XDG_STATE_HOME:-~/.local/state}/padded-cell`, named `<dir>-YYYYMMDDHHMMSS`. The mapping from start path to home is recorded in `index.tsv`, so the same starting path always reuses the same home (different paths sharing a basename never collide). The container's name and hostname both match the home name, and the starting directory is bind-mounted into the container home under its own basename (e.g. starting in `/Users/me/foo` mounts it at `/home/<user>/foo`). None of this is configurable. padded-cell refuses to run from `/` or your home directory; run it from a project directory.
 
-Because the container name is derived from the starting path, two simultaneous runs from the same directory (or a leftover container from an unclean exit such as a host crash) collide on the name, and the second run fails with a name-in-use error until the first exits or the stale container is removed (`docker rm <name>` / `podman rm <name>`).
+Because the container name is derived from the starting path, re-running `padded-cell run` from the same directory reuses that container: if it is still running you get another shell inside it; if it has stopped it is resumed. Resuming a stopped container replays its original command, so a different command passed on resume is ignored (remove the container with `docker rm <name>` / `podman rm <name>` to recreate it). The container is not removed on exit; to make it ephemeral instead, add `--rm` to `EXTRA_RUN_ARGS`.
+
+Because reuse skips creation, create-time settings (`EXTRA_MOUNTS`, `EXTRA_RUN_ARGS`, mounts, hostname) only apply when the container is first created. Change them, then remove the container to recreate it with the new settings. Two simultaneous *first* runs from the same directory race to create the container; one wins and the other fails with a name-in-use error — just re-run it to join the winner.
 
 ## Install
 
@@ -53,6 +55,8 @@ padded-cell run nvim         # run a command directly
 padded-cell run -- ls -la    # pass flags to the command
 ```
 
+The container persists after you exit and is reused on the next `padded-cell run` from the same directory (a running container gets another shell via `exec`; a stopped one is resumed). See [Home directories](#home-directories) for the reuse and naming details, and `EXTRA_RUN_ARGS` below to opt into ephemeral (`--rm`) containers.
+
 ## Config reference
 
 The config file lives at `~/.config/padded-cell.conf`. On first install, padded-cell copies `padded-cell.conf.example` there. Every key is optional; defaults apply when unset. The file is plain Bash and is sourced directly.
@@ -70,9 +74,9 @@ The config file lives at `~/.config/padded-cell.conf`. On first install, padded-
 | `COLIMA_PROFILE` | `default` | Colima profile name. Used only when `RUNTIME=colima`. |
 | `PODMAN_MACHINE` | `podman-machine-default` | Podman machine name. Used only when `RUNTIME=podman-machine`. |
 | `PACKAGES` | _(see example)_ | Bash array. The user toolchain installed on top of the base image. Base packages (`bash`, `ca-certificates`, `tzdata`, `ncurses-term`, `sudo`) are baked into the Dockerfile and not listed here. |
-| `EXTRA_MOUNTS` | _(none)_ | Bash array of `host:container` path pairs for extra bind mounts at run time. |
+| `EXTRA_MOUNTS` | _(none)_ | Bash array of `host:container` path pairs for extra bind mounts. Applied only when the container is created; to add or change mounts on an existing per-directory container, remove it first. |
 | `EXTRA_BUILD_ARGS` | _(none)_ | Bash array of raw flags appended to the image build. Set `(--pull --no-cache)` to force a clean image refresh (see [Refreshing the image](#refreshing-the-image)). |
-| `EXTRA_RUN_ARGS` | _(none)_ | Bash array of raw flags appended to the container run, e.g. `(-e VAR=val)`, `(-p 8080:8080)`, `(--network=host)`. Each flag/value is a separate element. Cannot set `--rm`/`--restart` (the container is always ephemeral). |
+| `EXTRA_RUN_ARGS` | _(none)_ | Bash array of raw flags appended to container creation, e.g. `(-e VAR=val)`, `(-p 8080:8080)`, `(--network=host)`. Each flag/value is a separate element. Add `--rm` to make the container ephemeral (removed on exit) instead of persistent. Applied only when the container is created; to change them, remove the container first. |
 
 ## Runtime / provider matrix
 
